@@ -8,7 +8,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: microsoft/vscode
-          ref: 8d578c35358882e1372cc5bd96e1c3e4fdc28525
+          ref: 29995c8b2db54a35ddb7b6c1fef20e4238828481
           path: vscode
       - run: git -C vscode apply --check "$GITHUB_WORKSPACE/pi-native-management.patch"
       - run: git -C vscode apply "$GITHUB_WORKSPACE/pi-native-management.patch"

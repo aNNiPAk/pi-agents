@@ -44,10 +44,10 @@ index 40d3e5e2..99a04703 100644
  
  	task.taskName = `compile-${path.basename(src)}`;
 diff --git a/src/vs/platform/agentHost/node/agentHostMain.ts b/src/vs/platform/agentHost/node/agentHostMain.ts
-index 5cae377d..2b8ed189 100644
+index 2aaa3675..95062b3c 100644
 --- a/src/vs/platform/agentHost/node/agentHostMain.ts
 +++ b/src/vs/platform/agentHost/node/agentHostMain.ts
-@@ -28,6 +28,8 @@ import { IAgentConfigurationService, seedMultipleChatProvidersFromEnvironment }
+@@ -29,6 +29,8 @@ import { IAgentConfigurationService, seedMultipleChatProvidersFromEnvironment }
  import { IAgentHostCompletions } from './agentHostCompletions.js';
  import { IAgentHostClientConnectionService } from './agentHostClientConnectionService.js';
  import { CopilotAgent } from './copilot/copilotAgent.js';
@@ -56,10 +56,10 @@ index 5cae377d..2b8ed189 100644
  import { ClaudeAgent } from './claude/claudeAgent.js';
  import { ClaudeSdkPackage } from './claude/claudeAgentSdkService.js';
  import { CodexAgent } from './codex/codexAgent.js';
-@@ -245,6 +247,17 @@ async function startAgentHost(): Promise<void> {
+@@ -247,6 +249,17 @@ async function startAgentHost(): Promise<void> {
  		}
  		markStartupPhase('providers');
- 		providerService.registerProvider(instantiationService.createInstance(CopilotAgent));
+ 		providerService.registerProvider(instantiationService.createInstance(CopilotAgent, hostLaunchKind === AgentHostLaunchKind.VSCodeMainProcess));
 +		const fixtureWorkspace = process.env['VSCODE_PI_FIXTURE_WORKSPACE'];
 +		if (process.env['VSCODE_DEV'] === '1' && fixtureWorkspace) {
 +			providerService.registerProvider(instantiationService.createInstance(PiFixtureAgent, URI.file(fixtureWorkspace)));
@@ -1476,10 +1476,10 @@ index 00000000..13d4f516
 +	}
 +}
 diff --git a/src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostActiveClientService.ts b/src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostActiveClientService.ts
-index 8f7589fc..fc2a6f65 100644
+index d35e2e19..20047fc0 100644
 --- a/src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostActiveClientService.ts
 +++ b/src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostActiveClientService.ts
-@@ -30,7 +30,7 @@ import { IWorkbenchEnvironmentService } from '../../../../../services/environmen
+@@ -34,7 +34,7 @@ import { IWorkbenchEnvironmentService } from '../../../../../services/environmen
  import { AgentCustomizationSyncProvider } from './agentCustomizationSyncProvider.js';
  import { resolveCustomizationRefs, resolveLocalCustomAgents } from './agentHostLocalCustomizations.js';
  import { IAgentHostClientCustomizationsService } from './agentHostClientCustomizationsService.js';
@@ -1488,7 +1488,7 @@ index 8f7589fc..fc2a6f65 100644
  import { IAgentHostToolSetEnablementService, isCopilotCliSessionType, isToolEnabledInSet } from './agentHostToolSetEnablementService.js';
  import { AgentHostMcpServerSupportScope, IAgentHostMcpServerSupportScope } from './agentHostMcpServerSupportScope.js';
  import { type ISyncedCustomizationOrigin, SyncedCustomizationBundler } from './syncedCustomizationBundler.js';
-@@ -458,7 +458,12 @@ export class AgentHostActiveClientService extends Disposable implements IAgentHo
+@@ -507,7 +507,12 @@ export class AgentHostActiveClientService extends Disposable implements IAgentHo
  				// This recomputes whenever tools, tool sets or their members change, so the full reference names are
  				// computed once per recompute rather than once per tool.
  				const getAgentFileToolReferenceName = createAgentFileToolReferenceNameResolver(this._toolsService);
@@ -1502,7 +1502,7 @@ index 8f7589fc..fc2a6f65 100644
  					if (!isCopilotSession) {
  						return toolDataToDefinition(tool, getAgentFileToolReferenceName(tool));
  					}
-@@ -473,6 +478,14 @@ export class AgentHostActiveClientService extends Disposable implements IAgentHo
+@@ -522,6 +527,14 @@ export class AgentHostActiveClientService extends Disposable implements IAgentHo
  					}
  					return toolDataToDefinition(tool, getAgentFileToolReferenceName(tool));
  				}));
@@ -1518,7 +1518,7 @@ index 8f7589fc..fc2a6f65 100644
  			this._clientToolsByType.set(sessionType, obs);
  		}
 diff --git a/src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostChatContribution.ts b/src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostChatContribution.ts
-index 91c1b75b..09165cc4 100644
+index 713a97e8..c9335948 100644
 --- a/src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostChatContribution.ts
 +++ b/src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostChatContribution.ts
 @@ -464,8 +464,8 @@ export class AgentHostContribution extends Disposable implements IWorkbenchContr
@@ -1546,7 +1546,7 @@ index 98673928..b36c7c11 100644
  	if (isRemoteAgentHostSessionType(sessionType) && parseAgentHostHarness(sessionType) === 'copilot') {
  		syncedFiles.push({
 diff --git a/src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostSessionHandler.ts b/src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostSessionHandler.ts
-index d415debd..319843b8 100644
+index 15d1538e..9eed7dc1 100644
 --- a/src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostSessionHandler.ts
 +++ b/src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostSessionHandler.ts
 @@ -42,6 +42,7 @@ import { PositionOffsetTransformer } from '../../../../../../editor/common/core/
@@ -1557,15 +1557,15 @@ index d415debd..319843b8 100644
  import { localize } from '../../../../../../nls.js';
  import { AgentHostMcpToolRoutingEnabledSettingId, AgentProvider, AgentSession, CODEX_AGENT_PROVIDER_ID, COPILOT_CLI_AGENT_PROVIDER_ID, type IAgentConnection } from '../../../../../../platform/agentHost/common/agentService.js';
  import { AgentHostCanvasCollection, getAgentHostCanvasDefinitionsChangedEvent } from '../../../../canvases/common/agentHostCanvas.js';
-@@ -128,6 +129,7 @@ import {
- 	isImageVariableEntry,
+@@ -139,6 +140,7 @@ import {
+ 	MAX_INLINE_TEST_RESULT_OUTPUT_CHARS,
  	toChatTranscriptContextAttachmentMeta,
  	type IAgentFeedbackVariableEntry,
 +	type IDiagnosticVariableEntry,
  	type IChatRequestChatReferenceVariableEntry,
  	type IChatRequestVariableEntry,
  	type IDebugSessionVariableEntry,
-@@ -3575,6 +3577,13 @@ export class AgentHostSessionHandler extends Disposable implements IChatSessionC
+@@ -3645,6 +3647,13 @@ export class AgentHostSessionHandler extends Disposable implements IChatSessionC
  	/** Resolves a client tool without considering MCP tools, which the host executes separately. */
  	private _resolveClientTool(toolName: string, backendSession: URI, sessionResource: URI): IToolData | undefined {
  		const owner = this._getClientToolOwner(backendSession, sessionResource);
@@ -1579,7 +1579,7 @@ index d415debd..319843b8 100644
  		const appTool = this._mcpAppToolsService.getTool(owner.toolSessionResource, toolName);
  		if (appTool && !this._activeClientEntries.get(owner.sessionResource)?.hasBaseOrSessionTool(toolName)) {
  			return appTool;
-@@ -8634,7 +8643,7 @@ export class AgentHostSessionHandler extends Disposable implements IChatSessionC
+@@ -8812,7 +8821,7 @@ export class AgentHostSessionHandler extends Disposable implements IChatSessionC
  
  	/** Backends that read files from disk need unsaved editor content embedded in attachments. */
  	private _backendInlinesUnsavedEditors(): boolean {
@@ -1588,7 +1588,7 @@ index d415debd..319843b8 100644
  	}
  
  	/** A resource is unsaved when it's untitled or a saved file with in-memory (dirty) changes. */
-@@ -8723,6 +8732,27 @@ export class AgentHostSessionHandler extends Disposable implements IChatSessionC
+@@ -8903,6 +8912,27 @@ export class AgentHostSessionHandler extends Disposable implements IChatSessionC
  	}
  
  	private _convertVariableToAttachment(v: IChatRequestVariableEntry, sessionResource: URI, messageText: string | undefined, materializePastes = true): MessageAttachment | MessageAttachment[] | undefined {
@@ -1617,10 +1617,10 @@ index d415debd..319843b8 100644
  			v = { ...v, kind: 'file', name: v.fullName ?? v.name };
  		}
 diff --git a/src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostSessionInputPills.ts b/src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostSessionInputPills.ts
-index ad897f8f..e3e965f9 100644
+index 7fa789f8..440842e9 100644
 --- a/src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostSessionInputPills.ts
 +++ b/src/vs/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostSessionInputPills.ts
-@@ -1430,7 +1430,10 @@ export class AgentHostSessionWorkingSet extends Disposable {
+@@ -1437,7 +1437,10 @@ export class AgentHostSessionWorkingSet extends Disposable {
  			?.find(changeset => changeset.changeKind === ChangesetKind.WorkingSet && !changeset.uriTemplate.includes('{')));
  		// Only inputs that can show the working set swap the Changes pill for it, so the Agents window keeps its pill.
  		const workingSetAvailable = derived(this, reader => this._widget.inputPart.supportsSessionWorkingSet

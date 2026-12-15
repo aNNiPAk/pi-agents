@@ -4,10 +4,10 @@ Experimental native Pi integration for the VS Code side chat. The consolidated p
 
 ## Apply
 
-Base revision `8d578c35358882e1372cc5bd96e1c3e4fdc28525`. Prototype commit `e04a5b47`.
+Base revision `29995c8b2db54a35ddb7b6c1fef20e4238828481`. Ported from the Pi prototype at `e04a5b47`.
 
 ```powershell
-git checkout 8d578c35358882e1372cc5bd96e1c3e4fdc28525
+git checkout 29995c8b2db54a35ddb7b6c1fef20e4238828481
 git apply D:/path/to/pi-agents/pi-native-management.patch
 ```
 
@@ -24,7 +24,7 @@ $env:VSCODE_PI_WORKSPACE = 'D:/your/project'
 
 ## Prepare a checkout matching installed Insiders
 
-The installed Insiders version used for this port was `1.150.0-insider`, commit `8d578c35358882e1372cc5bd96e1c3e4fdc28525`. The consolidated patch was checked against that clean source revision.
+The installed Insiders version used for this port was `1.151.0-insider`, commit `29995c8b2db54a35ddb7b6c1fef20e4238828481`. The consolidated patch was checked against that clean source revision.
 
 Run the preparation script to fetch the revision and apply the patch into a new directory.
 

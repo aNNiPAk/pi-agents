@@ -5,7 +5,7 @@ param(
     [string]$Source = 'https://github.com/microsoft/vscode.git'
 )
 $ErrorActionPreference = 'Stop'
-$revision = '8d578c35358882e1372cc5bd96e1c3e4fdc28525'
+$revision = '29995c8b2db54a35ddb7b6c1fef20e4238828481'
 $patch = Join-Path $PSScriptRoot '../pi-native-management.patch'
 $version = @(& $CodeCommand --version)
 if ($LASTEXITCODE -ne 0 -or $version.Count -lt 2) { throw 'Cannot determine VS Code Insiders version.' }
