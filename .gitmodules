@@ -1,0 +1,4 @@
+[submodule "editor"]
+	path = editor
+	url = https://github.com/aNNiPAk/vscode-local-acp-core.git
+	branch = pi/1.151-29995c8b2d

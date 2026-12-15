@@ -2,4 +2,6 @@ node_modules/
 .vscode/
 *.log
 .env
+VSCode-win32-x64/
+pi-sessions/
 

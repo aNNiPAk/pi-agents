@@ -1,65 +1,74 @@
-# Pi Agent for VS Code Agent Host
+# Pi Agent for VS Code
 
-Experimental native Pi integration for the VS Code side chat. The consolidated patch connects Pi RPC to the local Agent Host, adds model and reasoning selection per chat, exposes file tools, and integrates workspace trust and file approvals.
+Experimental native Pi integration for the VS Code side chat. Pi runs as an independent RPC process. The VS Code Agent Host handles chat, model selection, permissions and file review.
 
-For Windows Insiders 1.151.0, the release ZIP contains built replacement files and install, launch and restore scripts. See [the installation guide](release/README.md) for the exact commit, hash checks and verification limitations. The source patch remains available for development builds.
+## Source layout
 
-## Apply
+`editor/` is a Git submodule of the [VS Code fork](https://github.com/aNNiPAk/vscode-local-acp-core/tree/pi/1.151-29995c8b2d). The Pi changes live as commits on the dedicated `pi/1.151-29995c8b2d` branch. The Local ACP branch is maintained separately.
 
-Base revision `29995c8b2db54a35ddb7b6c1fef20e4238828481`. Ported from the Pi prototype at `e04a5b47`.
+The upstream base is `29995c8b2db54a35ddb7b6c1fef20e4238828481` (Insiders 1.151.0). The parent repository pins the exact editor commit through the Git submodule entry. `pi-native-management.patch` is the exported diff against that upstream base, retained for users who prefer applying a patch to their own checkout. CI checks that applying it produces exactly the same Git tree as the pinned editor.
+
+## Clone and verify
 
 ```powershell
-git checkout 29995c8b2db54a35ddb7b6c1fef20e4238828481
-git apply D:/path/to/pi-agents/pi-native-management.patch
+git clone --recurse-submodules https://github.com/aNNiPAk/pi-agents.git
+cd pi-agents
+node scripts/check-editor.mjs
 ```
 
-Follow the [VS Code build instructions](https://github.com/microsoft/vscode/wiki/How-to-Contribute). Before launching the development build, set:
+For an existing checkout, run `git submodule update --init --recursive`. The check may fetch the upstream base commit into a shallow submodule to compare trees.
+
+## Build on Windows
+
+Use x64 Node.js 24.22.3 or newer 24.x, pnpm 12.26.0, Python and the Windows native build prerequisites described in the [VS Code build guide](https://github.com/microsoft/vscode/wiki/How-to-Contribute). Use a short checkout path to reduce Windows path-length problems.
 
 ```powershell
-$env:VSCODE_DEV = '1'
+pwsh -NoProfile -File ./scripts/build-editor-windows.ps1 -PrepareOnly
+pwsh -NoProfile -File ./scripts/build-editor-windows.ps1
+```
+
+The build installs dependencies with the frozen lockfile and runs the upstream `vscode-win32-x64` packaging task. It stops if `VSCode-win32-x64` already exists. The script does not modify the installed Insiders application.
+
+Install Pi separately. To launch the built editor with Pi enabled, set the following variables in the shell that starts it.
+
+```powershell
 $env:VSCODE_PI_CLI = (Get-Command pi.exe -CommandType Application).Source
-$env:VSCODE_PI_EXTENSION = 'D:/vscode/src/vs/platform/agentHost/node/piEditHandshake.mjs'
-$env:VSCODE_PI_SESSIONS = 'D:/pi-sessions'
-# Optional additional folder restriction
-$env:VSCODE_PI_WORKSPACE = 'D:/your/project'
+$env:VSCODE_PI_EXTENSION = (Resolve-Path ./editor/src/vs/platform/agentHost/node/piEditHandshake.mjs).Path
+$env:VSCODE_PI_SESSIONS = (New-Item -ItemType Directory -Force ./pi-sessions).FullName
+# Optional workspace restriction
+# $env:VSCODE_PI_WORKSPACE = (Resolve-Path D:/your-project).Path
+$editorName = (Get-Content -Raw ./editor/product.json | ConvertFrom-Json).nameShort + '.exe'
+& (Join-Path ./VSCode-win32-x64 $editorName) D:/your-project
 ```
 
-## Prepare a checkout matching installed Insiders
+Check the executable name in the build output if your product configuration differs. Keep Pi credentials outside the repository. Add local session data to `.gitignore` or choose a directory outside the checkout.
 
-The installed Insiders version used for this port was `1.151.0-insider`, commit `29995c8b2db54a35ddb7b6c1fef20e4238828481`. The consolidated patch was checked against that clean source revision.
+## Installed Insiders
 
-Run the preparation script to fetch the revision and apply the patch into a new directory.
+The [release page](https://github.com/aNNiPAk/pi-agents/releases) contains experimental Windows replacement files for the exact Insiders commit. See the [installation guide](release/README.md) for hash checks, backups and restoration. Source builds and installed-Insiders replacement packages are separate workflows.
+
+## Maintain the patch
+
+Make and commit VS Code changes in `editor/` on the Pi branch. Push the editor commit to the fork before updating the parent repository. Ensure the upstream base is available in the submodule, then run
 
 ```powershell
-./scripts/prepare-insiders.ps1 -Destination D:/src/vscode-pi
+git -C editor fetch --depth 1 origin 29995c8b2db54a35ddb7b6c1fef20e4238828481
+node scripts/export-editor-patch.mjs
+git add editor pi-native-management.patch
+node scripts/check-editor.mjs
 ```
 
-The script compares the installed Insiders commit with the supported revision. If your installation has updated, the script reports the new commit and stops before creating the checkout. Use `-Source` to fetch from an existing local VS Code repository.
+Commit the parent gitlink and exported patch together. For a new VS Code base, update the base SHA in both scripts and port the Pi commits to a new branch before exporting.
 
-The resulting checkout still requires a VS Code development build. Pi registration currently requires `VSCODE_DEV=1`. The installed Insiders binaries are not modified by the script.
+## Features and limits
 
-Install and authenticate Pi separately. Keep credentials outside this repository.
-
-## Features
-
-- Native chat selection, per-chat model and reasoning settings.
-- Ask limits Pi to enabled read tools. Agent uses the selected tools.
-- Workspace Trust and native Agent Host permission requests.
+- Native chat selection and per-chat model and reasoning settings.
+- Workspace Trust, tool selection and file approval integration.
 - FileEditTracker integration for Working Set and Keep/Undo.
 - One local workspace folder per chat.
 
-## Verification
-
-Run the scripts from a built VS Code checkout, with this repository placed alongside it. They expect the checkout's compiled output and source paths.
-
-```powershell
-node ../pi-agents/picker-check.mjs (Get-Command pi.exe).Source
-node ../pi-agents/permissions-local.mjs (Get-Command pi.exe).Source
-```
-
-The picker test sends requests to OpenCode Go and consumes quota. The permission test uses a local fixture server and an isolated Pi state directory. See the accompanying Markdown reports for GUI evidence and limitations. Manual denial through the UI and restoration after a full editor restart remain unverified.
+The implementation remains experimental. Reports and scripts such as `picker-check.mjs` and `permissions-local.mjs` document earlier validation. Live model checks can consume provider quota. GUI review and restart behavior need verification for each new VS Code revision.
 
 ## License
 
-The patch targets Microsoft VS Code, distributed under its upstream MIT license. Pi and other dependencies retain their respective licenses. The repository excludes the VS Code checkout and Pi executable.
-
+VS Code source retains its upstream MIT license in the submodule. Pi and other dependencies retain their respective licenses.

@@ -1,16 +1,13 @@
-name: Validate patch
+name: Validate pinned VS Code
 on: [push, pull_request]
 jobs:
-  apply-patch:
+  verify-editor:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
         with:
-          repository: microsoft/vscode
-          ref: 29995c8b2db54a35ddb7b6c1fef20e4238828481
-          path: vscode
-      - run: git -C vscode apply --check "$GITHUB_WORKSPACE/pi-native-management.patch"
-      - run: git -C vscode apply "$GITHUB_WORKSPACE/pi-native-management.patch"
-      - run: git -C vscode diff --check
-
+          submodules: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node scripts/check-editor.mjs
