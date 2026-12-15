@@ -1,0 +1,49 @@
+# Pi Agent for VS Code Agent Host
+
+Experimental native Pi integration for the VS Code side chat. The consolidated patch connects Pi RPC to the local Agent Host, adds model and reasoning selection per chat, exposes file tools, and integrates workspace trust and file approvals. It requires a development build of VS Code.
+
+## Apply
+
+Base revision `8d578c35358882e1372cc5bd96e1c3e4fdc28525`. Prototype commit `e04a5b47`.
+
+```powershell
+git checkout 8d578c35358882e1372cc5bd96e1c3e4fdc28525
+git apply D:/path/to/pi-agents/pi-native-management.patch
+```
+
+Follow the [VS Code build instructions](https://github.com/microsoft/vscode/wiki/How-to-Contribute). Before launching the development build, set:
+
+```powershell
+$env:VSCODE_DEV = '1'
+$env:VSCODE_PI_CLI = (Get-Command pi.exe -CommandType Application).Source
+$env:VSCODE_PI_EXTENSION = 'D:/vscode/src/vs/platform/agentHost/node/piEditHandshake.mjs'
+$env:VSCODE_PI_SESSIONS = 'D:/pi-sessions'
+# Optional additional folder restriction
+$env:VSCODE_PI_WORKSPACE = 'D:/your/project'
+```
+
+Install and authenticate Pi separately. Keep credentials outside this repository.
+
+## Features
+
+- Native chat selection, per-chat model and reasoning settings.
+- Ask limits Pi to enabled read tools. Agent uses the selected tools.
+- Workspace Trust and native Agent Host permission requests.
+- FileEditTracker integration for Working Set and Keep/Undo.
+- One local workspace folder per chat.
+
+## Verification
+
+Run the scripts from a built VS Code checkout, with this repository placed alongside it. They expect the checkout's compiled output and source paths.
+
+```powershell
+node ../pi-agents/picker-check.mjs (Get-Command pi.exe).Source
+node ../pi-agents/permissions-local.mjs (Get-Command pi.exe).Source
+```
+
+The picker test sends requests to OpenCode Go and consumes quota. The permission test uses a local fixture server and an isolated Pi state directory. See the accompanying Markdown reports for GUI evidence and limitations. Manual denial through the UI and restoration after a full editor restart remain unverified.
+
+## License
+
+The patch targets Microsoft VS Code, distributed under its upstream MIT license. Pi and other dependencies retain their respective licenses. The repository excludes the VS Code checkout and Pi executable.
+

@@ -1,0 +1,16 @@
+name: Validate patch
+on: [push, pull_request]
+jobs:
+  apply-patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: microsoft/vscode
+          ref: 8d578c35358882e1372cc5bd96e1c3e4fdc28525
+          path: vscode
+      - run: git -C vscode apply --check "$GITHUB_WORKSPACE/pi-native-management.patch"
+      - run: git -C vscode apply "$GITHUB_WORKSPACE/pi-native-management.patch"
+      - run: git -C vscode diff --check
+

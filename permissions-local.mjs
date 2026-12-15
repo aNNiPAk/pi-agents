@@ -1,6 +1,6 @@
-import {PiAgent} from './editor/out/vs/platform/agentHost/node/piAgent.js';
-import {URI} from './editor/out/vs/base/common/uri.js';
-import {SessionDatabase} from './editor/out/vs/platform/agentHost/node/sessionDatabase.js';
+import {PiAgent} from '../editor/out/vs/platform/agentHost/node/piAgent.js';
+import {URI} from '../editor/out/vs/base/common/uri.js';
+import {SessionDatabase} from '../editor/out/vs/platform/agentHost/node/sessionDatabase.js';
 import {mkdirSync,mkdtempSync,readdirSync,readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const dir=mkdtempSync('D:/Temp/pi-vscode-stage3/check-');console.log(dir);
