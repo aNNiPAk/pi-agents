@@ -22,6 +22,20 @@ $env:VSCODE_PI_SESSIONS = 'D:/pi-sessions'
 $env:VSCODE_PI_WORKSPACE = 'D:/your/project'
 ```
 
+## Prepare a checkout matching installed Insiders
+
+The installed Insiders version used for this port was `1.150.0-insider`, commit `8d578c35358882e1372cc5bd96e1c3e4fdc28525`. The consolidated patch was checked against that clean source revision.
+
+Run the preparation script to fetch the revision and apply the patch into a new directory.
+
+```powershell
+./scripts/prepare-insiders.ps1 -Destination D:/src/vscode-pi
+```
+
+The script compares the installed Insiders commit with the supported revision. If your installation has updated, the script reports the new commit and stops before creating the checkout. Use `-Source` to fetch from an existing local VS Code repository.
+
+The resulting checkout still requires a VS Code development build. Pi registration currently requires `VSCODE_DEV=1`. The installed Insiders binaries are not modified by the script.
+
 Install and authenticate Pi separately. Keep credentials outside this repository.
 
 ## Features
