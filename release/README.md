@@ -1,33 +1,35 @@
-# Pi Agent replacement files for VS Code Insiders 1.151.0
+# Pi Agent for VS Code Insiders 1.151.0
 
-Experimental Windows x64 package for VS Code Insiders commit `29995c8b2db54a35ddb7b6c1fef20e4238828481`. The ZIP contains replacement files under `out/`, two Pi modules, a SHA-256 manifest and PowerShell scripts. It does not contain VS Code or Pi. Install the Pi CLI separately and configure its models as usual.
+Experimental Windows x64 replacement files for VS Code Insiders commit `29995c8b2db54a35ddb7b6c1fef20e4238828481`. Install Pi separately and configure its models as usual.
 
-Close all windows of the target Insiders installation. Extract the whole ZIP to a writable folder. Open PowerShell in that folder, then run the following command from an elevated shell if VS Code is installed under Program Files.
+Close the target VS Code Insiders installation. Extract the entire ZIP to a writable folder. Open PowerShell as administrator under your usual Windows account for a system installation, then run
 
 ```powershell
 .\Install-PiAgent.ps1
 ```
 
-The installer checks the VS Code commit and original file hashes before changing anything. It saves originals alongside them with a `.pi-agent-29995c8b2d.bak` suffix. If the hashes differ, stop and use a package built for that installation. Do not bypass the checks.
+The installer checks the commit and file hashes, backs up originals beside the files and installs the patched bundles. It also recognizes the previous `v1.151.0-pi.1` package. It finds `pi.exe` on PATH and creates `%LOCALAPPDATA%\PiAgent\config.json` for the current Windows user. If Pi is elsewhere, pass `-PiCli 'C:\path\to\pi.exe'`. An existing Pi configuration is retained.
 
-Close the target Insiders installation before starting it with Pi enabled.
+Open VS Code normally from Start, a project folder or a `.code-workspace` file. No launcher or environment variables are required. Fully close VS Code once after installation so the new files are loaded.
+
+If the installer could not find Pi, or you ran it under a different administrator account, run this as your normal Windows user
 
 ```powershell
-.\Start-PiAgent.ps1 -Workspace 'D:\your-project'
+.\Configure-PiAgent.ps1 -PiCli 'C:\path\to\pi.exe'
 ```
 
-The launcher finds `pi.exe` on PATH. Use `-PiCli 'C:\path\to\pi.exe'` if needed. Pi sessions default to `%LOCALAPPDATA%\PiAgent\sessions`. The environment variables apply to this launch. The Pi agent is registered when these variables are present. For a non-default installation use `-AppRoot 'C:\...\29995c8b2d\resources\app'` on both scripts.
+To change an existing configuration, add `-Force`. Sessions default to `%LOCALAPPDATA%\PiAgent\sessions`. The configuration is read from the user profile and is independent of workspace settings. Set `enabled` to `false` in the JSON file to disable Pi, then restart VS Code.
 
-To restore the originals, close Insiders and run the following command with the same permissions used for installation.
+To restore the original bundles, close Insiders and run with the same permissions used to install
 
 ```powershell
 .\Install-PiAgent.ps1 -Restore
 ```
 
-Backups are retained after restoration. VS Code updates can replace the files and require a new package. Manual replacement is also possible by copying the contents of `out/` into the matching `resources/app/out/` directory, after saving and verifying the originals. The manifest paths are relative to `resources/app`.
+Backups and the per-user Pi configuration are retained. For a non-default installation pass `-AppRoot 'C:\...\29995c8b2d\resources\app'`. Updates to VS Code may replace the files and require a matching release.
 
 ## Verification and limitations
 
-The VS Code production bundles were built from the pinned source with the Pi patch. The installer was tested against an isolated copy for install, repeated install and restore. An isolated editor window started, but Windows denied UI input during the graphical test. Pi selection, live RPC and native review have not been verified for this package. The editor log also showed Copilot startup during the isolated launch, so absence of Copilot Runtime has not been established. Treat this as a preview and keep the backups.
+The production bundles were built from the pinned source. Installation, upgrade and restoration were tested on an isolated copy. An isolated editor started without `VSCODE_PI_*` variables and its log confirmed registration of the Pi provider. Live Pi interaction and review in this package remain unverified. Keep the backups. The package does not establish that Copilot Runtime never starts.
 
-VS Code source license and third-party notices are included. The source patch is distributed separately with the release.
+VS Code license and third-party notices are included. The source patch is distributed separately with the release.

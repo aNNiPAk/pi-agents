@@ -22,6 +22,6 @@ for (const [from, relative] of inputs) {
   fs.mkdirSync(path.dirname(to), { recursive: true });
   fs.copyFileSync(from, to);
 }
-for (const name of ['manifest.json', 'Install-PiAgent.ps1', 'Start-PiAgent.ps1', 'README.md']) fs.copyFileSync(path.join(here, name), path.join(output, name));
+for (const name of ['manifest.json', 'Install-PiAgent.ps1', 'Configure-PiAgent.ps1', 'README.md']) fs.copyFileSync(path.join(here, name), path.join(output, name));
 for (const name of ['LICENSE.txt', 'ThirdPartyNotices.txt']) fs.copyFileSync(path.join(source, name), path.join(output, `VSCode-${name}`));
 console.log(`Package files written to ${output}`);

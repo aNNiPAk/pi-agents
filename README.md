@@ -29,19 +29,15 @@ pwsh -NoProfile -File ./scripts/build-editor-windows.ps1
 
 The build installs dependencies with the frozen lockfile and runs the upstream `vscode-win32-x64` packaging task. It stops if `VSCode-win32-x64` already exists. The script does not modify the installed Insiders application.
 
-Install Pi separately. To launch the built editor with Pi enabled, set the following variables in the shell that starts it.
+Install Pi separately. Configure it once for your Windows user, then open the built editor normally.
 
 ```powershell
-$env:VSCODE_PI_CLI = (Get-Command pi.exe -CommandType Application).Source
-$env:VSCODE_PI_EXTENSION = (Resolve-Path ./editor/src/vs/platform/agentHost/node/piEditHandshake.mjs).Path
-$env:VSCODE_PI_SESSIONS = (New-Item -ItemType Directory -Force ./pi-sessions).FullName
-# Optional workspace restriction
-# $env:VSCODE_PI_WORKSPACE = (Resolve-Path D:/your-project).Path
+./release/Configure-PiAgent.ps1
 $editorName = (Get-Content -Raw ./editor/product.json | ConvertFrom-Json).nameShort + '.exe'
 & (Join-Path ./VSCode-win32-x64 $editorName) D:/your-project
 ```
 
-Check the executable name in the build output if your product configuration differs. Keep Pi credentials outside the repository. Add local session data to `.gitignore` or choose a directory outside the checkout.
+The configuration is stored in `%LOCALAPPDATA%\PiAgent\config.json`. Pass `-PiCli 'C:\path\to\pi.exe'` if Pi is not on PATH. The Agent Host locates the Pi module within the editor automatically. The three `VSCODE_PI_CLI`, `VSCODE_PI_EXTENSION` and `VSCODE_PI_SESSIONS` variables remain available as an explicit legacy override. Check the executable name in the build output if your product configuration differs. Keep Pi credentials outside the repository.
 
 ## Installed Insiders
 

@@ -11,3 +11,4 @@ jobs:
         with:
           node-version: '24'
       - run: node scripts/check-editor.mjs
+      - run: node --experimental-strip-types --test scripts/test-pi-configuration.mjs
