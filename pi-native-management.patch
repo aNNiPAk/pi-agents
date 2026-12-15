@@ -44,7 +44,7 @@ index 40d3e5e2..99a04703 100644
  
  	task.taskName = `compile-${path.basename(src)}`;
 diff --git a/src/vs/platform/agentHost/node/agentHostMain.ts b/src/vs/platform/agentHost/node/agentHostMain.ts
-index 2aaa3675..dc44df5d 100644
+index 2aaa3675..e4e041fa 100644
 --- a/src/vs/platform/agentHost/node/agentHostMain.ts
 +++ b/src/vs/platform/agentHost/node/agentHostMain.ts
 @@ -29,6 +29,9 @@ import { IAgentConfigurationService, seedMultipleChatProvidersFromEnvironment }
@@ -70,7 +70,7 @@ index 2aaa3675..dc44df5d 100644
 +			if (pi) {
 +				providerService.registerProvider(instantiationService.createInstance(PiAgent, {
 +					workspace: pi.workspace ? URI.file(pi.workspace) : undefined,
-+					executable: pi.executable, extension: pi.extension, sessionDirectory: pi.sessionDirectory,
++					executable: pi.executable, entryPoint: pi.entryPoint, extension: pi.extension, sessionDirectory: pi.sessionDirectory,
 +				}));
 +			}
 +		} catch (error) {
@@ -81,10 +81,10 @@ index 2aaa3675..dc44df5d 100644
  		//     forwarded as an env var by the starters). Claude defaults to on.
 diff --git a/src/vs/platform/agentHost/node/piAgent.ts b/src/vs/platform/agentHost/node/piAgent.ts
 new file mode 100644
-index 00000000..5134c767
+index 00000000..1c5fb79f
 --- /dev/null
 +++ b/src/vs/platform/agentHost/node/piAgent.ts
-@@ -0,0 +1,801 @@
+@@ -0,0 +1,806 @@
 +/*---------------------------------------------------------------------------------------------
 + *  Copyright (c) Microsoft Corporation. All rights reserved.
 + *  Licensed under the MIT License. See License.txt in the project root for license information.
@@ -133,6 +133,7 @@ index 00000000..5134c767
 +export interface PiAgentOptions {
 +	readonly workspace?: URI;
 +	readonly executable: string;
++	readonly entryPoint?: string;
 +	readonly extension: string;
 +	readonly sessionDirectory: string;
 +
@@ -206,6 +207,10 @@ index 00000000..5134c767
 +	private _default?: ModelSelection;
 +	private _catalog?: PiRpcProcess;
 +
++	private _cliArgs(args: string[]): string[] {
++		return this._options.entryPoint ? [this._options.entryPoint, ...args] : args;
++	}
++
 +	constructor(
 +		private readonly _options: PiAgentOptions,
 +		@IAgentPluginManager private readonly _pluginManager: IAgentPluginManager,
@@ -229,7 +234,7 @@ index 00000000..5134c767
 +
 +	private async _loadModel(): Promise<void> {
 +		const child = this._catalog = new PiRpcProcess(this._options.executable,
-+			['--mode', 'rpc', '--no-session', '--no-extensions', '--no-skills', '--no-mcp', '--no-tools'], this._environment.userHome.fsPath, () => { });
++			this._cliArgs(['--mode', 'rpc', '--no-session', '--no-extensions', '--no-skills', '--no-mcp', '--no-tools']), this._environment.userHome.fsPath, () => { });
 +		try {
 +			const state = await child.request('get_state') as { model?: PiModel; thinkingLevel?: string };
 +			const result = await child.request('get_available_models') as { models: PiModel[] };
@@ -435,7 +440,7 @@ index 00000000..5134c767
 +		if (hostTools.length) {
 +			args.push('--extension', join(dirname(this._options.extension), 'piHostToolsExtension.mjs'));
 +		}
-+		const rpc = new PiRpcProcess(this._options.executable, args, root.fsPath, event => {
++		const rpc = new PiRpcProcess(this._options.executable, this._cliArgs(args), root.fsPath, event => {
 +			const expires = Date.now() + 100000;
 +			queue = queue.then(() => onEvent(event, expires)).catch(error => {
 +				fail(error instanceof Error ? error : new Error('Pi event processing failed'));
@@ -888,10 +893,10 @@ index 00000000..5134c767
 +}
 diff --git a/src/vs/platform/agentHost/node/piAgentConfiguration.ts b/src/vs/platform/agentHost/node/piAgentConfiguration.ts
 new file mode 100644
-index 00000000..fb7c3a46
+index 00000000..2a33bf39
 --- /dev/null
 +++ b/src/vs/platform/agentHost/node/piAgentConfiguration.ts
-@@ -0,0 +1,57 @@
+@@ -0,0 +1,64 @@
 +/*---------------------------------------------------------------------------------------------
 + *  Copyright (c) Microsoft Corporation. All rights reserved.
 + *  Licensed under the MIT License. See License.txt in the project root for license information.
@@ -903,6 +908,7 @@ index 00000000..fb7c3a46
 +
 +export interface IPiAgentConfiguration {
 +	readonly executable: string;
++	readonly entryPoint?: string;
 +	readonly extension: string;
 +	readonly sessionDirectory: string;
 +	readonly workspace?: string;
@@ -936,7 +942,7 @@ index 00000000..fb7c3a46
 +		}
 +		throw error;
 +	}
-+	const config = JSON.parse(contents) as { version?: unknown; enabled?: unknown; executable?: unknown; sessionDirectory?: unknown };
++	const config = JSON.parse(contents) as { version?: unknown; enabled?: unknown; executable?: unknown; entryPoint?: unknown; sessionDirectory?: unknown };
 +	if (config.version !== 1 || typeof config.enabled !== 'boolean') {
 +		throw new Error('Unsupported Pi Agent configuration.');
 +	}
@@ -946,6 +952,12 @@ index 00000000..fb7c3a46
 +	if (typeof config.executable !== 'string' || !/^[a-zA-Z]:[\\/].*\.exe$/i.test(config.executable) ||
 +		typeof config.sessionDirectory !== 'string' || !/^[a-zA-Z]:[\\/]/.test(config.sessionDirectory)) {
 +		throw new Error('Pi Agent configuration requires absolute local executable and session paths.');
++	}
++	if (config.entryPoint !== undefined) {
++		if (typeof config.entryPoint !== 'string' || !path.isAbsolute(config.entryPoint) || !['.js', '.cjs', '.mjs'].includes(path.extname(config.entryPoint).toLowerCase()) || path.basename(config.executable).toLowerCase() !== 'node.exe') {
++			throw new Error('Invalid Pi Node.js entry point.');
++		}
++		return { executable: config.executable, extension, sessionDirectory: config.sessionDirectory, entryPoint: config.entryPoint };
 +	}
 +	return { executable: config.executable, extension, sessionDirectory: config.sessionDirectory };
 +}

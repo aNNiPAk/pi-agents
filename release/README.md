@@ -8,7 +8,7 @@ Close the target VS Code Insiders installation. Extract the entire ZIP to a writ
 .\Install-PiAgent.ps1
 ```
 
-The installer checks the commit and file hashes, backs up originals beside the files and installs the patched bundles. It also recognizes the previous `v1.151.0-pi.1` package. It finds `pi.exe` on PATH and creates `%LOCALAPPDATA%\PiAgent\config.json` for the current Windows user. If Pi is elsewhere, pass `-PiCli 'C:\path\to\pi.exe'`. An existing Pi configuration is retained.
+The installer checks the commit and file hashes, backs up originals beside the files and installs the patched bundles. It also recognizes the pi.1 and pi.2 packages. It finds the pi command on PATH and creates `%LOCALAPPDATA%\PiAgent\config.json` for the current Windows user. If Pi is elsewhere, pass `-PiCli 'C:\path\to\pi.exe'`. An existing Pi configuration is retained.
 
 Open VS Code normally from Start, a project folder or a `.code-workspace` file. No launcher or environment variables are required. Fully close VS Code once after installation so the new files are loaded.
 
@@ -33,3 +33,7 @@ Backups and the per-user Pi configuration are retained. For a non-default instal
 The production bundles were built from the pinned source. Installation, upgrade and restoration were tested on an isolated copy. An isolated editor started without `VSCODE_PI_*` variables and its log confirmed registration of the Pi provider. Live Pi interaction and review in this package remain unverified. Keep the backups. The package does not establish that Copilot Runtime never starts.
 
 VS Code license and third-party notices are included. The source patch is distributed separately with the release.
+
+## Windows CLI discovery
+
+The installer resolves pi on PATH. Native executables run directly. For standard npm pi.cmd and pi.ps1 wrappers, setup resolves the JavaScript entry point and uses node.exe for both model discovery and chat. Custom shell wrappers and aliases require an explicit path to the executable or JS file. To switch installations, run Configure-PiAgent.ps1 -Force from the extracted release, then restart Insiders. Existing configurations are preserved on upgrade.

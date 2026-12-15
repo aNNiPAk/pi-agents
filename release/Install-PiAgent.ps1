@@ -45,7 +45,7 @@ foreach ($file in $manifest.files) {
         if ($current -ne $file.patched) { throw "Cannot restore modified or missing file: $target" }
         if ($null -ne $file.original -and $saved -ne $file.original) { throw "Original backup missing or invalid: $backup" }
     } else {
-        if ($current -ne $file.original -and $current -ne $file.patched -and (-not $file.previous -or $current -ne $file.previous)) { throw "Installed file differs from expected original or supported previous release: $target" }
+        if ($current -ne $file.original -and $current -ne $file.patched -and (-not $current -or $current -notin @($file.previous))) { throw "Installed file differs from expected original or supported previous release: $target" }
         if ($null -ne $saved -and $saved -ne $file.original) { throw "Conflicting backup: $backup" }
         if ($current -ne $file.original -and $null -ne $file.original -and $saved -ne $file.original) { throw "Patched file has no valid original backup: $target" }
     }

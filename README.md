@@ -68,3 +68,7 @@ The implementation remains experimental. Reports and scripts such as `picker-che
 ## License
 
 VS Code source retains its upstream MIT license in the submodule. Pi and other dependencies retain their respective licenses.
+
+## Windows CLI discovery
+
+The installer resolves pi on PATH. Native executables run directly. For standard npm pi.cmd and pi.ps1 wrappers, setup resolves the JavaScript entry point and uses node.exe for both model discovery and chat. Custom shell wrappers and aliases require an explicit path to the executable or JS file. To switch installations, run Configure-PiAgent.ps1 -Force from the extracted release, then restart Insiders. Existing configurations are preserved on upgrade.

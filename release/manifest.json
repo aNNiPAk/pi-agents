@@ -4,20 +4,29 @@
     {
       "path": "out/vs/platform/agentHost/node/agentHostMain.js",
       "original": "dad11355ca8aeb7158b2e0a4bc54afdc2689987ba9b97952e542d744d51b759e",
-      "patched": "a13ab50eb51fdd02f5b7d2b6c54099f822d18a7b28dba59739321ba1ea1ecb2d",
-      "previous": "10e26ddb9930485d7f148f6139e238c868185cc7830d1b6d0f6178dddc6256a7"
+      "patched": "055d499c225d0be76be62f8b63522184c7706fc2e92a748eebbc94ebe66dea2a",
+      "previous": [
+        "10e26ddb9930485d7f148f6139e238c868185cc7830d1b6d0f6178dddc6256a7",
+        "a13ab50eb51fdd02f5b7d2b6c54099f822d18a7b28dba59739321ba1ea1ecb2d"
+      ]
     },
     {
       "path": "out/vs/workbench/workbench.desktop.main.js",
       "original": "57bdd1780c9c59d9a56ceda8ab64ffa4825f8e2c51a737e1b4d68f33aa888cab",
-      "patched": "4b1f9f22c2f4c45e576716935df7c515be74ecc451b1eb2949373f511b6e287b",
-      "previous": "2044a51293f2748dfcb99d24820167514f4aa2526ded7b981c52f4d923d4c8c2"
+      "patched": "31deab3a600ba1fed2fc0e0f92bc00d98f5202367932752a82aa060cef44cee2",
+      "previous": [
+        "2044a51293f2748dfcb99d24820167514f4aa2526ded7b981c52f4d923d4c8c2",
+        "4b1f9f22c2f4c45e576716935df7c515be74ecc451b1eb2949373f511b6e287b"
+      ]
     },
     {
       "path": "out/vs/sessions/sessions.desktop.main.js",
       "original": "12929068f8539625c909167184bb40a2fee48c7f45137457c4b88cb4fca9d496",
-      "patched": "f7b6f63fbfa77960481bda49e21bf8f1741cbd0f4d0a1ae9b68ec82da245ea33",
-      "previous": "803eb29c511da6e48b28525f9d6bc200b675ce95d7b7f4378bf4e2320c77d7b5"
+      "patched": "ad44dd05a0f8bded2b8d9ad2cae46ba5e9670c7d9685b7fb173889ffb8b5e2ab",
+      "previous": [
+        "803eb29c511da6e48b28525f9d6bc200b675ce95d7b7f4378bf4e2320c77d7b5",
+        "f7b6f63fbfa77960481bda49e21bf8f1741cbd0f4d0a1ae9b68ec82da245ea33"
+      ]
     },
     {
       "path": "out/vs/platform/agentHost/node/piEditHandshake.mjs",
