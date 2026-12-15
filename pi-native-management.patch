@@ -65,7 +65,7 @@ index 2aaa3675..95062b3c 100644
 +			providerService.registerProvider(instantiationService.createInstance(PiFixtureAgent, URI.file(fixtureWorkspace)));
 +		}
 +		const { VSCODE_PI_WORKSPACE: piWorkspace, VSCODE_PI_CLI: piCli, VSCODE_PI_EXTENSION: piExtension, VSCODE_PI_SESSIONS: piSessions } = process.env;
-+		if (process.env['VSCODE_DEV'] === '1' && piCli && piExtension && piSessions) {
++		if (piCli && piExtension && piSessions) {
 +			providerService.registerProvider(instantiationService.createInstance(PiAgent, {
 +				workspace: piWorkspace ? URI.file(piWorkspace) : undefined, executable: piCli, extension: piExtension,
 +				sessionDirectory: piSessions,

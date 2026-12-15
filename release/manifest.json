@@ -1,0 +1,30 @@
+{
+  "commit": "29995c8b2db54a35ddb7b6c1fef20e4238828481",
+  "files": [
+    {
+      "path": "out/vs/platform/agentHost/node/agentHostMain.js",
+      "original": "dad11355ca8aeb7158b2e0a4bc54afdc2689987ba9b97952e542d744d51b759e",
+      "patched": "10e26ddb9930485d7f148f6139e238c868185cc7830d1b6d0f6178dddc6256a7"
+    },
+    {
+      "path": "out/vs/workbench/workbench.desktop.main.js",
+      "original": "57bdd1780c9c59d9a56ceda8ab64ffa4825f8e2c51a737e1b4d68f33aa888cab",
+      "patched": "2044a51293f2748dfcb99d24820167514f4aa2526ded7b981c52f4d923d4c8c2"
+    },
+    {
+      "path": "out/vs/sessions/sessions.desktop.main.js",
+      "original": "12929068f8539625c909167184bb40a2fee48c7f45137457c4b88cb4fca9d496",
+      "patched": "803eb29c511da6e48b28525f9d6bc200b675ce95d7b7f4378bf4e2320c77d7b5"
+    },
+    {
+      "path": "out/vs/platform/agentHost/node/piEditHandshake.mjs",
+      "original": null,
+      "patched": "9b343be16f22d7208cf2ca4d461508d73e104ec6a48c4b5457855ab905831e75"
+    },
+    {
+      "path": "out/vs/platform/agentHost/node/piHostToolsExtension.mjs",
+      "original": null,
+      "patched": "1a919ff8bcb91e6c4969d8df8cdae5aab2b7674a213c6493523a17166caa1389"
+    }
+  ]
+}

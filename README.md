@@ -1,6 +1,8 @@
 # Pi Agent for VS Code Agent Host
 
-Experimental native Pi integration for the VS Code side chat. The consolidated patch connects Pi RPC to the local Agent Host, adds model and reasoning selection per chat, exposes file tools, and integrates workspace trust and file approvals. It requires a development build of VS Code.
+Experimental native Pi integration for the VS Code side chat. The consolidated patch connects Pi RPC to the local Agent Host, adds model and reasoning selection per chat, exposes file tools, and integrates workspace trust and file approvals.
+
+For Windows Insiders 1.151.0, the release ZIP contains built replacement files and install, launch and restore scripts. See [the installation guide](release/README.md) for the exact commit, hash checks and verification limitations. The source patch remains available for development builds.
 
 ## Apply
 
