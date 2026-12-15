@@ -29,6 +29,17 @@ test('Windows CLI discovery, npm shims and argument boundaries', { skip: process
       assert.deepEqual(JSON.parse(run.stdout), args);
       if (file) fs.unlinkSync(path.join(dir, file));
     }
+    const launcher = path.join(dir, 'pi-launcher.js');
+    fs.copyFileSync(js, launcher);
+    fs.writeFileSync(path.join(dir, 'pi.ps1'), '$basedir=Split-Path $MyInvocation.MyCommand.Definition -Parent\r\n$launcher=Join-Path $basedir "pi-launcher.js"\r\n  $input | & node $launcher $args\r\n');
+    const result = configure();
+    assert.equal(result.status, 0, result.stderr);
+    const cfg = resolvePiAgentConfiguration({ LOCALAPPDATA: dir }, 'extension');
+    assert.equal(cfg.entryPoint, launcher);
+    assert.deepEqual(JSON.parse(spawnSync(cfg.executable, [launcher, '--mode', 'rpc'], { encoding: 'utf8' }).stdout), ['--mode', 'rpc']);
+    fs.unlinkSync(launcher);
+    assert.notEqual(configure().status, 0);
+    fs.unlinkSync(path.join(dir, 'pi.ps1'));
     fs.writeFileSync(path.join(dir, 'pi.cmd'), 'echo invalid');
     assert.notEqual(configure('-PiCli', 'pi.cmd').status, 0);
     assert.equal(configure('-PiCli', process.execPath).status, 0);
